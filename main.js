@@ -57,7 +57,7 @@ $("#mTotal").textContent = total;
 const words = AR ? ["أنظمة المستشفيات", "لوحات المتابعة", "الأمن السيبراني", "التطبيقات", "ثلاثي الأبعاد", "الأتمتة"] : ["Hospital Systems", "Dashboards", "Cybersecurity", "Apps", "3D Web", "AI Automation"];
 $("#marquee").innerHTML = [...words, ...words, ...words, ...words].map((w) => `<span>${esc(w)}</span>`).join("");
 
-const glyphs = { movehis: "HIS", clinic: "+", inventory: "IT", tracker: "✓", planner: "365", verify: "✔", ivr: "☎", idcard: "ID", jobs: "CV", freelance: "</>", jacket: "24", security: "⛨", archive: "▶", sparkle: "✦" };
+const glyphs = { assets: "%", insurance: "✚", itsite: "IT", pets: "🐾", server: "⛏", reels: "▶", movehis: "HIS", clinic: "+", inventory: "IT", tracker: "✓", planner: "365", verify: "✔", ivr: "☎", idcard: "ID", jobs: "CV", freelance: "</>", jacket: "24", security: "⛨", archive: "▶", sparkle: "✦" };
 function art(p) {
   if (p.image) return `<img class="shot" src="${esc(p.image)}" alt="${esc(t(p.title))}" loading="lazy" />`;
   const [a, b] = p.hue;
@@ -78,6 +78,7 @@ function card(p) {
   return `<${tag} class="card"${href}${open}>
     <div class="card__media">
       <span class="card__num">${String(++num).padStart(2, "0")}</span>
+      ${p.concept ? `<span class="card__badge">${AR ? "تصميم تجريبي" : "Concept"}</span>` : ""}
       <div class="card__art">${art(p)}</div>
     </div>
     <div class="card__body">
