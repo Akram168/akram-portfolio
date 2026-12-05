@@ -97,7 +97,7 @@ $("#featList").innerHTML = SITE.featured.map((f, i) => {
   const p = all.find((x) => (x.title.en || x.title) === f.ref);
   const row = (label, v) => `<div><dt>${label}</dt><dd>${esc(t(v))}</dd></div>`;
   return `<article class="feat">
-    <div class="feat__media"><img src="${esc(p.image)}" alt="${esc(t(p.title))}" loading="lazy" /></div>
+    <div class="feat__media">${f.ref === "Moments" ? `<img class="feat__flat" src="${esc(p.image)}" alt="${esc(t(p.title))}" loading="lazy" />` : `<div class="laptop"><div class="laptop__screen"><div class="laptop__bar"><i></i><i></i><i></i></div><img src="${esc(p.image)}" alt="${esc(t(p.title))}" loading="lazy" /></div><div class="laptop__base"></div></div>`}</div>
     <div class="feat__body">
       <small>${String(i + 1).padStart(2, "0")} · ${esc(t(p.kind))}</small>
       <h3>${esc(t(p.title))}</h3>
@@ -152,7 +152,7 @@ $$('a[href^="#"]').forEach((a) =>
     const target = id === "#top" ? 0 : $(id);
     if (target === null) return;
     e.preventDefault();
-    lenis.scrollTo(target, { duration: 1.8, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    lenis.scrollTo(target, { duration: 1, easing: (t) => 1 - Math.pow(1 - t, 4) });
   })
 );
 
@@ -402,6 +402,10 @@ gsap.set(".reveal-up", { opacity: 0, y: 30 });
 const prog = $("#progress");
 lenis.on("scroll", ({ progress }) => gsap.set(prog, { scaleX: progress || 0 }));
 
+const calm = () => document.body.classList.toggle("is-past", scrollY > innerHeight * 0.6);
+addEventListener("scroll", calm, { passive: true });
+calm();
+
 // hero exit
 gsap.to(".hero__title", { yPercent: -35, scale: 0.94, opacity: 0.15, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
 gsap.to(".hero__tag, .hero__scroll, .hero__meta", { y: -80, opacity: 0, ease: "none", scrollTrigger: { trigger: ".hero", start: "10% top", end: "60% top", scrub: true } });
@@ -486,25 +490,29 @@ const ready = Promise.all([
   document.fonts ? document.fonts.ready : Promise.resolve(),
   new Promise((r) => (img.complete ? r() : (img.onload = img.onerror = r))),
 ]);
+let seenBefore = false;
+try { seenBefore = !!sessionStorage.getItem("seen"); sessionStorage.setItem("seen", "1"); } catch (e) {}
+if (seenBefore) $("#loader").style.display = "none";
+const quick = seenBefore || reduce;
 const loadTl = gsap.timeline();
 loadTl
-  .to(".loader__name span", { y: 0, duration: 1, stagger: 0.08, ease: "expo.out" })
+  .to(".loader__name span", { y: 0, duration: quick ? 0.01 : 0.5, stagger: quick ? 0 : 0.05, ease: "expo.out" })
   .to(count, {
-    v: 100, duration: reduce ? 0.3 : 2.1, ease: "power2.inOut",
+    v: 100, duration: quick ? 0.01 : 0.7, ease: "power2.inOut",
     onUpdate: () => { countEl2.textContent = String(Math.round(count.v)).padStart(3, "0"); bar.style.width = count.v + "%"; },
   }, 0.1);
 
 Promise.all([ready, loadTl.then()]).then(() => {
-  const tl = gsap.timeline({
-    onComplete: () => {
+  const tl = gsap.timeline();
+  tl.to(".loader__inner", { yPercent: -40, opacity: 0, duration: quick ? 0.01 : 0.3, ease: "power3.in" })
+    .to("#loader", { clipPath: "inset(0 0 100% 0)", duration: quick ? 0.01 : 0.6, ease: "expo.inOut" }, "-=0.1")
+    // free the page as soon as the cover is gone; the title keeps animating
+    .add(() => {
       $("#loader").remove();
       document.body.classList.remove("is-loading");
       lenis.start();
       ScrollTrigger.refresh();
-    },
-  });
-  tl.to(".loader__inner", { yPercent: -40, opacity: 0, duration: 0.7, ease: "power3.in" })
-    .to("#loader", { clipPath: "inset(0 0 100% 0)", duration: 1.2, ease: "expo.inOut" }, "-=0.2")
+    })
     .to(intro, { scale: 1, spin: Math.PI * 2, duration: 2.4, ease: "expo.out" }, "-=0.7")
     .to(heroChars, { yPercent: 0, rotate: 0, duration: 1.4, stagger: 0.045, ease: "expo.out" }, "<0.1")
     .to("#heroArabic", { opacity: 1, x: 0, duration: 1.2, ease: "expo.out" }, "<0.5")
@@ -542,3 +550,61 @@ $$(".group").forEach((g) => {
 });
 
 gsap.utils.toArray(".svc").forEach((s, i) => gsap.from(s, { opacity: 0, y: 50, duration: 1, delay: (i % 4) * 0.08, ease: "expo.out", scrollTrigger: { trigger: s, start: "top 94%", once: true } }));
+
+/* ═════════════════ SHORT WORK LIST ═════════════════ */
+$$(".group").forEach((g) => {
+  const cs = $$(".card", g);
+  if (cs.length <= 4) return;
+  g.classList.add("is-cut");
+  const more = document.createElement("button");
+  more.type = "button"; more.className = "more"; more.dataset.cursor = "hover";
+  const label = () => (more.textContent = g.classList.contains("is-cut") ? (AR ? `عرض الكل (${cs.length})` : `Show all (${cs.length})`) : AR ? "عرض أقل" : "Show less");
+  label();
+  more.addEventListener("click", () => {
+    const opening = g.classList.contains("is-cut");
+    gsap.killTweensOf(cs); gsap.set(cs, { opacity: 1, y: 0 });
+    g.classList.toggle("is-cut");
+    label();
+    if (!opening) g.scrollIntoView();
+    ScrollTrigger.refresh();
+  });
+  g.appendChild(more);
+});
+
+/* ═════════════════ STACKING PROJECTS ═════════════════ */
+gsap.matchMedia().add("(min-width: 821px) and (min-height: 700px)", () => {
+  const fs = $$(".feat");
+  fs.forEach((f, i) => { if (fs[i + 1]) gsap.to(f, { scale: 0.93, filter: "brightness(.55)", ease: "none", scrollTrigger: { trigger: fs[i + 1], start: "top 85%", end: "top 15%", scrub: true } }); });
+});
+
+/* ═════════════════ EXCEL → DASHBOARD ═════════════════ */
+(function () {
+  const box = $("#compare"), range = $("#cmpRange");
+  const L = (en, ar) => (AR ? ar : en);
+  const names = [L("Clinic", "العيادة"), L("Store", "المتجر"), L("Gym", "النادي"), L("Cafe", "المقهى")];
+  // sample rows only: month, branch, amount, paid
+  const rows = [[0, 0, 4200, 1], [0, 1, 3100, 1], [0, 2, 1800, 0], [0, 3, 1200, 1], [1, 0, 5100, 1], [1, 1, 2900, 0], [1, 2, 2400, 1], [1, 3, 1500, 1], [2, 0, 6300, 1], [2, 1, 4100, 1], [2, 2, 2200, 1], [2, 3, 1900, 0]];
+  const months = [L("Jan", "يناير"), L("Feb", "فبراير"), L("Mar", "مارس")];
+  const sum = (f) => rows.filter(f).reduce((s, r) => s + r[2], 0);
+  const n = (v) => v.toLocaleString("en-US");
+  const messy = ["jan", "01/2026", "Jan-26", "JAN ", "feb", "Feb 26", "2/26", "febr", "mar", "03-2026", "March", "mar."];
+  $("#xl").innerHTML = `<tr>${["", "A", "B", "C", "D"].map((h) => `<th>${h}</th>`).join("")}</tr><tr class="h"><td>1</td><td>${L("month", "الشهر")}</td><td>${L("branch", "الفرع")}</td><td>${L("amount", "المبلغ")}</td><td>${L("paid?", "مدفوع؟")}</td></tr>` +
+    rows.map((r, i) => `<tr><td>${i + 2}</td><td>${messy[i]}</td><td${i % 5 === 2 ? ' class="y"' : ""}>${i % 3 === 1 ? names[r[1]].toUpperCase() + " " : names[r[1]]}</td><td${i === 5 ? ' class="r"' : ""}>${i % 4 === 3 ? r[2] + " SR" : r[2]}</td><td>${r[3] ? (i % 2 ? "yes" : "✓") : i % 2 ? "" : "??"}</td></tr>`).join("");
+  const total = sum(() => true), unpaid = sum((r) => !r[3]);
+  const by = names.map((name, i) => [name, sum((r) => r[1] === i)]).sort((a, b) => b[1] - a[1]);
+  const mo = months.map((name, i) => [name, sum((r) => r[0] === i)]);
+  const top = Math.max(...mo.map((x) => x[1]));
+  $("#dash").innerHTML = `<div class="kpis"><div><small>${L("Revenue", "الإيرادات")}</small><b>${n(total)}</b></div><div><small>${L("Collected", "المحصّل")}</small><b>${Math.round((1 - unpaid / total) * 100)}%</b></div><div class="warn"><small>${L("Unpaid", "غير المدفوع")}</small><b>${n(unpaid)}</b></div></div>
+    <div class="panels"><div class="pnl"><small>${L("By month", "حسب الشهر")}</small><div class="cols">${mo.map((x) => `<div><em>${n(x[1])}</em><i style="height:${(x[1] / top) * 100}%"></i><span>${x[0]}</span></div>`).join("")}</div></div>
+    <div class="pnl"><small>${L("By branch", "حسب الفرع")}</small>${by.map((x) => `<div class="hbar"><span>${x[0]}</span><u><i style="width:${(x[1] / by[0][1]) * 100}%"></i></u><em>${n(x[1])}</em></div>`).join("")}</div></div>`;
+  const set = (v) => { box.style.setProperty("--cut", v + "%"); range.value = v; };
+  let touched = false;
+  range.addEventListener("input", () => { touched = true; set(range.value); });
+  set(50);
+  if (!reduce) {
+    const o = { v: 92 };
+    set(o.v);
+    gsap.to(o, { v: 42, duration: 1.8, ease: "power2.inOut", onUpdate: () => { if (!touched) set(o.v); }, scrollTrigger: { trigger: box, start: "top 70%", once: true } });
+  }
+  ScrollTrigger.refresh();
+})();

@@ -12,7 +12,7 @@
   function size() {
     const d = Math.min(devicePixelRatio || 1, 1.5);
     W = hero.clientWidth; H = hero.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-    const n = W < 820 ? 42 : 95;
+    const n = W < 820 ? 28 : 60;
     pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .45, vy: (Math.random() - .5) * .45 }));
   }
   size(); addEventListener("resize", () => { if (hero.clientWidth !== W) size(); });
@@ -20,9 +20,6 @@
   addEventListener("pointermove", aim, { passive: true });
   addEventListener("pointerdown", (e) => {
     aim(e); pulses.push({ x: ptr.x, y: ptr.y, r: 0 });
-    if (reduce) return;
-    const b = document.createElement("span"); b.className = "boom"; b.style.left = e.clientX + "px"; b.style.top = e.clientY + "px";
-    document.body.appendChild(b); setTimeout(() => b.remove(), 650);
   }, { passive: true });
   new IntersectionObserver((e) => (seen = e[0].isIntersecting)).observe(hero);
   function draw() {
@@ -34,7 +31,7 @@
         const near = Math.hypot(p.x - ptr.x, p.y - ptr.y);
         for (let j = i + 1; j < pts.length; j++) {
           const q = pts[j], d = Math.hypot(p.x - q.x, p.y - q.y);
-          if (d < reach) { g.strokeStyle = `rgba(185,167,255,${(1 - d / reach) * .32})`; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }
+          if (d < reach) { g.strokeStyle = `rgba(185,167,255,${(1 - d / reach) * .22})`; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }
         }
         if (near < 190) { g.strokeStyle = `rgba(198,255,61,${(1 - near / 190) * .8})`; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(ptr.x, ptr.y); g.stroke(); }
         g.fillStyle = near < 190 ? "#c6ff3d" : "rgba(242,238,230,.65)"; g.beginPath(); g.arc(p.x, p.y, near < 190 ? 2.6 : 1.5, 0, 7); g.fill();
