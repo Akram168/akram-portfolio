@@ -196,3 +196,6 @@ html[lang="ar"] .dash, html[lang="ar"] .xl table { direction: rtl; }
   .dash { padding: 12px; } .kpis { gap: 6px; } .kpis div, .pnl { padding: 10px; }
 }
 @media (max-width: 820px) { .kpis b { font-size: 17px; } .svcs__cta { margin-inline-end: 72px; } }
+/* keep the portrait close to its real size so it stays sharp */
+.portrait { max-width: 380px; }
+@media (max-width: 820px) { .portrait { max-width: 300px; } }

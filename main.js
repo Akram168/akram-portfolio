@@ -416,7 +416,7 @@ gsap.to("#manifesto .w", { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger
 // portrait
 const frame = $(".portrait__frame");
 gsap.to(frame, { clipPath: "inset(0% 0% 0% 0% round 26px)", duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: "#portrait", start: "top 78%" } });
-gsap.fromTo(img, { scale: 1.35, yPercent: -6 }, { scale: 1.02, yPercent: 6, ease: "none", scrollTrigger: { trigger: "#portrait", start: "top bottom", end: "bottom top", scrub: true } });
+gsap.fromTo(img, { scale: 1.1, yPercent: -3 }, { scale: 1.0, yPercent: 0, ease: "none", scrollTrigger: { trigger: "#portrait", start: "top bottom", end: "bottom top", scrub: true } });
 if (!isTouch) {
   const rx = gsap.quickTo(frame, "rotationX", { duration: 0.8, ease: "power3" });
   const ry = gsap.quickTo(frame, "rotationY", { duration: 0.8, ease: "power3" });
