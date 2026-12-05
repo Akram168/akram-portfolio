@@ -73,7 +73,8 @@ function art(p) {
 let num = 0;
 function card(p) {
   const tag = p.link ? "a" : "div";
-  const href = p.link ? ` href="${esc(p.link)}" target="_blank" rel="noopener"` : "";
+  const url = p.local ? `${p.link}?lang=${AR ? "ar" : "en"}` : p.link;
+  const href = p.link ? ` href="${esc(url)}" target="_blank" rel="noopener"` : "";
   const open = p.link ? ` data-cursor="view" data-cursor-label="${AR ? "افتح" : "Open"}"` : "";
   return `<${tag} class="card"${href}${open}>
     <div class="card__media">
@@ -87,9 +88,37 @@ function card(p) {
       <p class="card__text">${esc(t(p.text))}</p>
       <div class="card__stack">${p.stack.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
       ${p.demo ? `<div class="card__demo">${esc(t(SITE.demoNote))}</div>` : ""}
+      <button type="button" class="card__ask" data-ask="${esc(t(p.title))}" data-cursor="hover">${AR ? "اطلب مثله" : "Ask for this"}</button>
     </div>
   </${tag}>`;
 }
+const all = SITE.groups.flatMap((g) => g.projects);
+$("#featList").innerHTML = SITE.featured.map((f, i) => {
+  const p = all.find((x) => (x.title.en || x.title) === f.ref);
+  const row = (label, v) => `<div><dt>${label}</dt><dd>${esc(t(v))}</dd></div>`;
+  return `<article class="feat">
+    <div class="feat__media"><img src="${esc(p.image)}" alt="${esc(t(p.title))}" loading="lazy" /></div>
+    <div class="feat__body">
+      <small>${String(i + 1).padStart(2, "0")} · ${esc(t(p.kind))}</small>
+      <h3>${esc(t(p.title))}</h3>
+      <dl>${row(AR ? "الحاجة" : "The need", f.need)}${row(AR ? "ما بنيته" : "What I built", f.built)}${row(AR ? "ما يقدمه" : "What it does", f.does)}</dl>
+      <div class="feat__btns">
+        <button type="button" class="card__ask" data-ask="${esc(t(p.title))}" data-cursor="hover">${AR ? "اطلب مثله" : "Ask for this"}</button>
+        ${p.link ? `<a class="feat__open" href="${esc(p.link)}" target="_blank" rel="noopener" data-cursor="hover">${AR ? "افتحه" : "Open it"} ↗</a>` : ""}
+      </div>
+      ${p.demo ? `<div class="card__demo">${esc(t(SITE.demoNote))}</div>` : ""}
+    </div>
+  </article>`;
+}).join("");
+$("#steps").innerHTML = SITE.process.map((s, i) => `<li class="step"><b>${i + 1}</b><h3>${esc(t(s.name))}</h3><p>${esc(t(s.note))}</p></li>`).join("");
+$("#faqList").innerHTML = SITE.faq.map((f) => `<details class="faq__item"><summary data-cursor="hover">${esc(t(f.q))}</summary><p>${esc(t(f.a))}</p></details>`).join("");
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ask]");
+  if (!b) return;
+  e.preventDefault();
+  window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(t(SITE.askText) + b.dataset.ask)}`, "_blank", "noopener");
+});
+$$(".faq__item").forEach((d) => d.addEventListener("toggle", () => ScrollTrigger.refresh()));
 $("#filters").innerHTML = SITE.groups.map((g) => `<a href="#g-${g.id}" data-cursor="hover">${esc(t(g.title))} <i>${g.projects.length}</i></a>`).join("");
 $("#groups").innerHTML = SITE.groups.map((g) => `<div class="group" id="g-${g.id}">
   <div class="group__head"><h3>${esc(t(g.title))}</h3>${g.intro ? `<p>${esc(t(g.intro))}</p>` : ""}</div>
@@ -415,6 +444,8 @@ gsap.ticker.add((t, dt) => {
   if (half) { mqX %= half; if (mqX > 0) mqX -= half; }
   mq.style.transform = `translate3d(${mqX}px,0,0)`;
 });
+
+$$(".feat, .step, .faq__item").forEach((el) => gsap.from(el, { opacity: 0, y: 50, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 94%", once: true } }));
 
 // work — cards rise in as they enter the screen
 $$(".card").forEach((c) => gsap.from(c, { opacity: 0, y: 60, duration: 1, ease: "expo.out", scrollTrigger: { trigger: c, start: "top 94%", once: true } }));
