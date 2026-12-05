@@ -1,139 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Akram Emara — Web & 3D Developer</title>
-<meta name="description" content="I design and build fast, modern websites, web apps, and interactive 3D experiences. See my work and hire me." />
+<script>(function(){var l=new URLSearchParams(location.search).get("lang");try{if(l)localStorage.setItem("lang",l);l=l||localStorage.getItem("lang")}catch(e){}l=l==="ar"?"ar":"en";document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr"})()</script>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Akram Emara — Websites, Apps &amp; Business Systems</title>
+<meta name="description" content="Websites, apps, dashboards and business systems by Akram Emara. Message me on WhatsApp." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css" />
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&family=Syne:wght@500;700;800&family=Manrope:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css?v=7" />
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js" } }
+</script>
+<link rel="stylesheet" href="fx.css?v=7" />
 </head>
 <body>
-  <!-- animated background -->
-  <canvas id="bg"></canvas>
-  <div class="glow glow-1"></div>
-  <div class="glow glow-2"></div>
 
-  <!-- NAV -->
-  <header class="nav" id="nav">
-    <a class="brand" href="#top">AE<span>.</span></a>
-    <nav class="links">
-      <a href="#work">Work</a>
-      <a href="#services">Services</a>
-      <a href="#about">About</a>
-      <a class="nav-cta" href="#contact">Hire me</a>
-    </nav>
-    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
-  </header>
+<!-- Preloader -->
+<div class="loader" id="loader">
+  <div class="loader__inner">
+    <div class="loader__name"><span data-ar="أكرم">Akram</span><span data-ar="عمارة">Emara</span></div>
+    <div class="loader__count" id="loaderCount">000</div>
+  </div>
+  <div class="loader__bar"><i id="loaderBar"></i></div>
+</div>
+
+<canvas id="gl"></canvas>
+<div class="grain"></div>
+<div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<header class="nav">
+  <a href="#top" class="nav__logo" data-cursor="hover"><b>AE</b><span>©2026</span></a>
+  <nav class="nav__links">
+    <a href="#about" data-cursor="hover" data-ar="نبذة">About</a>
+    <a href="#work" data-cursor="hover" data-ar="أعمالي">Work</a>
+    <a href="#services" data-cursor="hover" data-ar="الخدمات">Services</a>
+    <a href="#skills" data-cursor="hover" data-ar="المهارات">Skills</a>
+    <a href="#contact" data-cursor="hover" data-ar="تواصل">Contact</a>
+  </nav>
+  <div class="nav__right"><div class="nav__status"><i></i><span id="navStatus"></span></div><button type="button" class="langbtn" id="langBtn" data-cursor="hover" data-ar="English">العربية</button></div>
+</header>
+
+<div class="progress"><i id="progress"></i></div>
+
+<nav class="dock" id="dock">
+  <a href="#top" data-ar="الرئيسية">Home</a>
+  <a href="#about" data-ar="نبذة">About</a>
+  <a href="#work" data-ar="أعمالي">Work</a>
+  <a href="#services" data-ar="الخدمات">Services</a>
+  <a href="#contact" data-ar="تواصل">Contact</a>
+</nav>
+
+<a class="wa wafloat" aria-label="WhatsApp" data-cursor="hover"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.82 9.82 0 001.516 5.26l-.999 3.648 3.972-1.607zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.496.099-.198.05-.372-.025-.521-.074-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg></a>
+
+<main id="top">
 
   <!-- HERO -->
-  <section class="hero" id="top">
-    <div class="hero-inner">
-      <div class="badge"><span class="dot"></span> Available for new projects</div>
-      <h1 class="hero-title">
-        I build <span class="grad">websites, apps &amp; 3D</span><br />
-        experiences that win clients.
-      </h1>
-      <p class="hero-sub">
-        I'm Akram Emara — a developer who turns ideas into fast, modern, interactive products.
-        From full web apps to real-time 3D, I ship work that looks premium and actually works.
-      </p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" id="heroWhats" href="#" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.82 9.82 0 001.516 5.26l-.999 3.648 3.972-1.607zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.496.099-.198.05-.372-.025-.521-.074-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-          Message me on WhatsApp
-        </a>
-        <a class="btn btn-ghost" href="#work">See my work ↓</a>
-      </div>
-      <div class="hero-stats">
-        <div><strong>4+</strong><span>live projects</span></div>
-        <div><strong>3D</strong><span>interactive builds</span></div>
-        <div><strong>Full</strong><span>front &amp; back end</span></div>
-      </div>
+  <section class="hero" data-scene="0">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="mface reveal-up"><span class="mface__ring"></span><img src="assets/me.jpg" alt="" /></div>
+    <div class="hero__meta hero__meta--l reveal-up"><span id="heroRole"></span></div>
+    <div class="hero__meta hero__meta--r reveal-up"><span id="heroLoc"></span></div>
+    <h1 class="hero__title">
+      <span class="line"><span class="split" id="heroFirst"></span></span>
+      <span class="line line--indent"><em class="serif" id="heroArabic"></em><span class="split" id="heroLast"></span></span>
+    </h1>
+    <p class="hero__tag reveal-up" id="heroTag"></p>
+    <div class="hcta reveal-up">
+      <a class="wa wabtn" data-cursor="hover" data-ar="راسلني على واتساب">Message me on WhatsApp</a>
+      <a class="hcta__ghost" href="#work" data-cursor="hover" data-ar="شاهد أعمالي">See my work</a>
     </div>
-  </section>
-
-  <!-- WORK -->
-  <section class="section" id="work">
-    <div class="section-head">
-      <p class="eyebrow">Selected work</p>
-      <h2>Real projects, live and running.</h2>
-      <p class="section-lead">Each one was designed and built end to end. Click to see it in action.</p>
+    <div class="mcta reveal-up">
+      <a class="mcta__main" href="#work" data-ar="شاهد أعمالي">See my work</a>
+      <a class="mcta__ghost wa" data-ar="واتساب">WhatsApp</a>
     </div>
-    <div class="grid" id="projectGrid"><!-- injected by main.js --></div>
-  </section>
-
-  <!-- SERVICES -->
-  <section class="section" id="services">
-    <div class="section-head">
-      <p class="eyebrow">What I do</p>
-      <h2>Everything your product needs — one developer.</h2>
+    <div class="mstats reveal-up">
+      <div><b>6+</b><span data-ar="سنوات خبرة">years in IT</span></div>
+      <div><b id="mTotal">0</b><span data-ar="مشروعاً">projects</span></div>
+      <div><b>4</b><span data-ar="شهادات">certificates</span></div>
     </div>
-    <div class="services" id="serviceGrid"><!-- injected by main.js --></div>
+    <div class="hero__scroll reveal-up"><span data-ar="مرر">Scroll</span><i></i></div>
   </section>
 
   <!-- ABOUT -->
-  <section class="section about" id="about">
-    <div class="about-grid">
-      <div>
-        <p class="eyebrow">About me</p>
-        <h2>I don't just code — I ship things people use.</h2>
-        <p class="about-text">
-          I'm Akram, a web and 3D developer. I've built a telehealth platform with a real backend,
-          a 365-post content site, a 3D jacket design studio, and interactive 3D portfolios.
-          I care about speed, clean design, and work that actually solves the problem.
-        </p>
-        <p class="about-text">
-          Whether you need a simple business site, a full web app, or something with 3D nobody else
-          can pull off — I can build it, and I'll make it look premium.
-        </p>
-        <a class="btn btn-primary sm" id="aboutWhats" href="#" target="_blank" rel="noopener">Let's talk about your project</a>
+  <section class="about" id="about" data-scene="1">
+    <div class="about__grid">
+      <div class="portrait" id="portrait" data-cursor="view" data-cursor-label="Hello">
+        <div class="portrait__frame">
+          <img src="assets/me.jpg" alt="Portrait of Akram Emara" id="portraitImg" />
+          <div class="portrait__fallback"><span>AE</span><small>drop your photo at assets/me.jpg</small></div>
+          <div class="portrait__shine"></div>
+        </div>
+        <div class="portrait__tag">( Akram Emara )</div>
       </div>
-      <div class="stack-card">
-        <h3>Tools I build with</h3>
-        <ul class="stack">
-          <li>HTML / CSS / JavaScript</li>
-          <li>Node.js &amp; Express</li>
-          <li>SQLite / databases</li>
-          <li>Three.js / 3D &amp; WebGL</li>
-          <li>Responsive, mobile-first design</li>
-          <li>Fast, animated, modern UI</li>
-        </ul>
+      <div class="about__text">
+        <div class="eyebrow" data-ar="01 — نبذة">01 — About</div>
+        <p class="manifesto" id="manifesto"></p>
+        <div class="about__facts">
+          <div><small data-ar="التعليم">Education</small><b id="eduDegree"></b><span id="eduSchool"></span></div>
+          <div><small data-ar="في التقنية">In IT</small><b class="counter" data-to="6">0</b><span data-ar="سنوات في القطاع الصحي">years · healthcare IT</span></div>
+          <div><small data-ar="أنجزتها">Built</small><b class="counter" data-to="5">0</b><span data-ar="مشروعاً ونظاماً">projects &amp; systems</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true"><div class="marquee__track" id="marquee"></div></div>
+
+  <!-- WORK -->
+  <section class="work" id="work" data-scene="2">
+    <div class="work__head">
+      <div class="eyebrow" data-ar="02 — أعمالي">02 — My work</div>
+      <h2 class="big"><span data-ar="أشياء">Things I've</span><br /><em class="serif" data-ar="بنيتها">built</em></h2>
+      <nav class="filters" id="filters"></nav>
+    </div>
+    <div id="groups"></div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services" id="services">
+    <div class="eyebrow" data-ar="خدماتي">What I do</div>
+    <h2 class="big"><span data-ar="كل ما يحتاجه">Everything your</span><br /><em class="serif" data-ar="مشروعك">project needs</em></h2>
+    <div class="svcs" id="svcs"></div>
+    <a class="wa wabtn svcs__cta" data-cursor="hover" data-ar="اطلب عرض سعر على واتساب">Ask for a quote on WhatsApp</a>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="skills" id="skills" data-scene="3">
+    <div class="eyebrow" data-ar="03 — القدرات">03 — Capabilities</div>
+    <ul class="skills__list" id="skills_list"></ul>
+    <div class="exp">
+      <div class="exp__col">
+        <div class="eyebrow" data-ar="الخبرات">Experience</div>
+        <ol class="exp__list" id="expList"></ol>
+      </div>
+      <div class="exp__col">
+        <div class="eyebrow" data-ar="الشهادات">Certified</div>
+        <div class="certs" id="certs"></div>
+        <div class="eyebrow" style="margin-top:50px" data-ar="التكريم">Recognition</div>
+        <ul class="awards" id="awards"></ul>
       </div>
     </div>
   </section>
 
   <!-- CONTACT -->
-  <section class="section contact" id="contact">
-    <div class="contact-card">
-      <p class="eyebrow">Hire me</p>
-      <h2>Got a project? Let's build it.</h2>
-      <p class="section-lead">
-        Tell me what you need — a website, an app, or a 3D experience. I'll reply fast with a plan and a price.
-      </p>
-      <div class="contact-btns">
-        <a class="btn btn-primary big" id="contactWhats" href="#" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.82 9.82 0 001.516 5.26l-.999 3.648 3.972-1.607zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.496.099-.198.05-.372-.025-.521-.074-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-          WhatsApp me now
-        </a>
-        <a class="btn btn-ghost big" id="contactEmail" href="mailto:emara523@gmail.com">Email me</a>
-      </div>
-      <p class="contact-note">Usually replies within a few hours.</p>
+  <section class="contact" id="contact" data-scene="4">
+    <div class="eyebrow" data-ar="04 — تواصل">04 — Contact</div>
+    <h2 class="contact__title">
+      <span class="line"><span class="split" data-ar="لنبنِ">Let's build</span></span>
+      <span class="line"><em class="serif split" data-ar="شيئاً">something</em> <span class="split" data-ar="مميزاً.">loud.</span></span>
+    </h2>
+    <a class="magnet" id="mailBtn" href="#" data-cursor="hover"><span class="magnet__inner"><span data-ar="واتساب">WhatsApp</span> <b>↗</b></span></a>
+    <div class="reach">
+      <a id="reachMail" data-cursor="hover"><small data-ar="البريد الإلكتروني">Email</small><b></b></a>
+      <a id="reachTel" data-cursor="hover"><small data-ar="الجوال">Phone</small><b></b><span></span></a>
+    </div>
+    <div class="contact__foot">
+      <div class="socials" id="socials"></div>
+      <div class="contact__copy">© <span id="year"></span> <span data-ar="أكرم عمارة">Akram Emara</span></div>
+      <a href="#top" class="totop" data-cursor="hover" data-ar="للأعلى ↑">Back to top ↑</a>
     </div>
   </section>
+</main>
 
-  <footer class="footer">
-    <span>© <span id="year"></span> Akram Emara — Web &amp; 3D Developer</span>
-    <span class="footer-made">Built from scratch, like yours could be.</span>
-  </footer>
-
-  <!-- floating WhatsApp -->
-  <a class="float-whats" id="floatWhats" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
-    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.82 9.82 0 001.516 5.26l-.999 3.648 3.972-1.607zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.496.099-.198.05-.372-.025-.521-.074-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-  </a>
-
-  <script src="main.js"></script>
+<noscript><style>.loader{display:none}</style></noscript>
+<script src="content.js?v=7"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="module" src="main.js?v=7"></script>
+<script defer src="fx.js?v=7"></script>
 </body>
 </html>
