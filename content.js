@@ -29,7 +29,9 @@ window.SITE = {
   socials: [
     { label: "GitHub",    url: "https://github.com/Akram168" },
     { label: "LinkedIn",  url: "#" },
-    { label: "Instagram", url: "#" },
+    { label: "Instagram", url: "https://www.instagram.com/akramdev01/" },
+    { label: "X",         url: "https://x.com/akramdev01" },
+    { label: "TikTok",    url: "https://www.tiktok.com/@akramdev01" },
     { label: "Mostaql",   url: "#" },
   ],
 
